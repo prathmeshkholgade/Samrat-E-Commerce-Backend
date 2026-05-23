@@ -24,8 +24,8 @@ const generateOtp = (length = 6) => {
 
 const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET);
 
-const comparePassword = async (password, hashedPassword) => {
-    return await bcrypt.compare(password, hashedPassword);
+const compareValue = async (value, hashedPassword) => {
+    return await bcrypt.compare(value, hashedPassword);
 }
 
 const responseHandler = (res, status, success = true, message = "success", data = null,) => {
@@ -34,4 +34,4 @@ const responseHandler = (res, status, success = true, message = "success", data 
     return res.status(status).json(response);
 }
 
-module.exports = { generateToken, getHashedValue, verifyToken, comparePassword, responseHandler, generateOtp };
+module.exports = { generateToken, getHashedValue, verifyToken, compareValue, responseHandler, generateOtp };

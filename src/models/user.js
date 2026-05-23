@@ -22,13 +22,22 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   User.init({
-    full_name: DataTypes.STRING,
-    email: DataTypes.STRING,
-    phone: DataTypes.STRING,
-    password: DataTypes.STRING,
-    role: DataTypes.ENUM,
-    is_verified: DataTypes.BOOLEAN,
-    status: DataTypes.ENUM
+    full_name: { type: DataTypes.STRING, allowNull: false },
+    email: { type: DataTypes.STRING, allowNull: false },
+    phone: { allowNull: false, type: DataTypes.STRING },
+    password: { type: DataTypes.STRING, allowNull: false },
+    role: {
+      type: DataTypes.ENUM("customer", "seller", "admin"),
+      allowNull: false,
+      defaultValue: "customer",
+    },
+    is_verified: { type: DataTypes.BOOLEAN, allowNull: false },
+    status: { type: DataTypes.ENUM("active", "blocked", "deleted"), defaultValue: "active" },
+    onboarding_step: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue:0
+    }
   }, {
     sequelize,
     modelName: 'User',

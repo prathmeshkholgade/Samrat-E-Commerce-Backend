@@ -18,13 +18,21 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Store.init({
-    user_id: DataTypes.INTEGER,
-    store_name: DataTypes.STRING,
+    user_id: { type: DataTypes.INTEGER, allowNull: false },
+    store_name: { type: DataTypes.STRING, allowNull: false },
     store_slug: DataTypes.STRING,
     logo: DataTypes.STRING,
     banner: DataTypes.STRING,
     description: DataTypes.TEXT,
-    status: DataTypes.ENUM
+    status: {
+      type: DataTypes.ENUM(
+        "pending",
+        "approved",
+        "rejected",
+        "blocked"
+      ),
+      defaultValue: "pending",
+    }
   }, {
     sequelize,
     modelName: 'Store',

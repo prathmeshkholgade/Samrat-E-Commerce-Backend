@@ -1,3 +1,4 @@
+const Joi = require("joi");
 const signUpSchema = Joi.object({
     full_name: Joi.string()
         .trim()
@@ -21,12 +22,6 @@ const signUpSchema = Joi.object({
     role: Joi.string()
         .valid("customer", "seller")
         .required(),
-
-    store_name: Joi.when("role", {
-        is: "seller",
-        then: Joi.string().required(),
-        otherwise: Joi.optional(),
-    }),
 });
 
 
@@ -43,6 +38,8 @@ const verifyEmailSchema = Joi.object({
     }),
 });
 
+
+
 const resendOtpSchema = Joi.object({
     email: Joi.string().email().required().messages({
         "string.email": "Please enter a valid email",
@@ -50,8 +47,30 @@ const resendOtpSchema = Joi.object({
     }),
 });
 
+
+const storeSchema = Joi.object({
+    store_name: Joi.string().min(2).max(100).required().messages({
+        "string.min": "Store name must be at least 2 characters",
+        "string.max": "Store name cannot exceed 100 characters",
+        "any.required": "Store name is required",
+    }),
+    description: Joi.string().max(1000).optional().allow("").messages({
+        "string.max": "Description cannot exceed 1000 characters",
+    }),
+});
+
+const loginSchema = Joi.object({
+    email: Joi.string().email().required().messages({
+        "string.email": "Please enter a valid email",
+        "any.required": "Email is required",
+    }),
+    password: Joi.string().min(6).required(),
+});
+
 module.exports = {
     signUpSchema,
     verifyEmailSchema,
-    resendOtpSchema
+    resendOtpSchema,
+    storeSchema,
+    loginSchema
 };

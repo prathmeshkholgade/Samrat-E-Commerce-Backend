@@ -31,28 +31,28 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false,
       },
-
       role: {
         type: Sequelize.ENUM("customer", "seller", "admin"),
         allowNull: false,
         defaultValue: "customer",
       },
-
       is_verified: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
       },
-
       status: {
         type: Sequelize.ENUM("active", "blocked", "deleted"),
         defaultValue: "active",
       },
-
+      onboarding_step: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        defaultValue: 0
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
       },
-
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE,
