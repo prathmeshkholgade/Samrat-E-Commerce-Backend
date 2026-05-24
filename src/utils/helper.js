@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
+const ExpressError = require("./express_error");
 
 const generateToken = (userId, role, email) => {
     const token = jwt.sign({ userId, role, email }, process.env.JWT_SECRET, {
@@ -33,5 +34,8 @@ const responseHandler = (res, status, success = true, message = "success", data 
     if (data) response.data = data;
     return res.status(status).json(response);
 }
+
+
+
 
 module.exports = { generateToken, getHashedValue, verifyToken, compareValue, responseHandler, generateOtp };

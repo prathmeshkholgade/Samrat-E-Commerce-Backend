@@ -1,8 +1,9 @@
 const ExpressError = require("../../utils/express_error");
 const { User, OtpVerification, Store } = require("../../models")
-const { generateToken, responseHandler, getHashedValue, generateOtp, compareValue } = require("../../utils/helper");
+const { generateToken, responseHandler, getHashedValue, compareValue } = require("../../utils/helper");
 const sendMaill = require("../../config/mailer");
 const slugify = require("slugify");
+const { createAndSendOtp, verifyOtp } = require("../../services/auth_service");
 
 const signUpUser = async (req, res, next) => {
     const {
@@ -37,22 +38,10 @@ const signUpUser = async (req, res, next) => {
         status: "active",
         onboarding_step: role == "seller" ? 1 : 0,
     });
-
-    const otp = generateOtp();
-    const hashedOtp =
-        await getHashedValue(otp);
-    await OtpVerification.create({
-        user_id: user.id,
-        otp: hashedOtp,
+    await createAndSendOtp({
+        user,
         type: "email_verification",
-        expires_at: new Date(
-            Date.now() + 5 * 60 * 1000
-        ),
-        is_used: false,
-        attempts: 0,
     });
-
-    await sendMaill(process.env.SMTP_USER_NAME, email, otp);
     const token = generateToken(user.id, user.role, user.email);
     if (user.role == "customer") {
         return responseHandler(res, 201, true, "OTP sent successfully to your email", {
@@ -83,44 +72,14 @@ const verifyEmail = async (req, res, next) => {
         return next(new ExpressError("Email already verified", 400));
     }
 
-    const otpRecord = await OtpVerification.findOne({
-        where: {
-            user_id: user.id,
-            type: "email_verification",
-            is_used: false,
-        },
-        order: [["createdAt", "DESC"]], // latest OTP
+
+    await verifyOtp({
+        user,
+        otp,
+        type: "email_verification",
     });
+    user.update({ is_verified: true });
 
-    if (!otpRecord) {
-        return next(new ExpressError("OTP not found. Please request a new one", 404));
-    }
-
-    if (new Date() > new Date(otpRecord.expires_at)) {
-        await otpRecord.update({ is_used: true }); // invalidate expired OTP
-        return next(new ExpressError("OTP has expired. Please request a new one", 410));
-    }
-
-    if (otpRecord.attempts >= 5) {
-        return next(new ExpressError("Too many attempts. Please request a new OTP", 429));
-    }
-
-    const isMatch = await compareValue(otp, otpRecord.otp);
-    if (!isMatch) {
-        await otpRecord.update({ attempts: otpRecord.attempts + 1 });
-        const remaining = 5 - (otpRecord.attempts + 1);
-        return next(
-            new ExpressError(
-                `Invalid OTP. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining`,
-                400
-            )
-        );
-    }
-
-    await Promise.all([
-        otpRecord.update({ is_used: true }),
-        user.update({ is_verified: true }),
-    ]);
 
     if (user.role === "customer") {
         return responseHandler(res, 200, true, "Email verified successfully", {
@@ -130,7 +89,6 @@ const verifyEmail = async (req, res, next) => {
         });
     } else {
         // Seller/Admin — move to next onboarding step
-
         return responseHandler(res, 200, true, "Email verified successfully", {
             fullName: user.full_name,
             role: user.role,
@@ -140,7 +98,7 @@ const verifyEmail = async (req, res, next) => {
     }
 };
 
-
+// verify user email after signup
 const resendOtp = async (req, res, next) => {
     const { email } = req.body;
 
@@ -153,30 +111,10 @@ const resendOtp = async (req, res, next) => {
         return next(new ExpressError("Email already verified", 400));
     }
 
-    await OtpVerification.update(
-        { isUsed: true },
-        {
-            where: {
-                user_id: user.id,
-                type: "email_verification",
-                isUsed: false,
-            },
-        }
-    );
-
-    const otp = generateOtp();
-    const hashedOtp = await getHashedValue(otp);
-
-    await OtpVerification.create({
-        user_id: user.id,
-        otp: hashedOtp,
+    await createAndSendOtp({
+        user,
         type: "email_verification",
-        expires_at: new Date(Date.now() + 5 * 60 * 1000),
-        isUsed: false,
-        attempts: 0,
     });
-
-    await sendMaill(process.env.SMTP_USER_NAME, email, otp);
 
     return responseHandler(res, 200, true, "New OTP sent to your email", {
         email,
@@ -248,7 +186,7 @@ const createStore = async (req, res, next) => {
         logo: store.logo,
         banner: store.banner,
         status: store.status,
-        step: 2, // next onboarding step
+        step: 3, // next onboarding step
     });
 };
 
@@ -303,42 +241,10 @@ const login = async (req, res, next) => {
 
     // email not verified
     if (!user.is_verified) {
-
-        // invalidate old OTPs
-        await OtpVerification.update(
-            { is_used: true },
-            {
-                where: {
-                    user_id: user.id,
-                    type: "email_verification",
-                    is_used: false,
-                },
-            }
-        );
-
-        // create new OTP
-        const otp = generateOtp();
-
-        const hashedOtp = await getHashedValue(otp);
-
-        await OtpVerification.create({
-            user_id: user.id,
-            otp: hashedOtp,
+        await createAndSendOtp({
+            user,
             type: "email_verification",
-            expires_at: new Date(
-                Date.now() + 5 * 60 * 1000
-            ),
-            is_used: false,
-            attempts: 0,
         });
-
-        // send OTP mail
-        await sendMaill(
-            process.env.SMTP_USER_NAME,
-            user.email,
-            otp
-        );
-
         return responseHandler(
             res,
             200,
@@ -356,9 +262,6 @@ const login = async (req, res, next) => {
             }
         );
     }
-
-
-
     return responseHandler(
         res,
         200,
@@ -377,4 +280,186 @@ const login = async (req, res, next) => {
     );
 };
 
-module.exports = { signUpUser, verifyEmail, resendOtp, createStore, login };
+
+const forgotPassword = async (
+    req,
+    res,
+    next
+) => {
+    const { email } = req.body;
+    const normalizedEmail =
+        email.trim().toLowerCase();
+    const user = await User.findOne({
+        where: {
+            email: normalizedEmail,
+        },
+    });
+
+    if (!user) {
+        return next(
+            new ExpressError(
+                "User not found",
+                404
+            )
+        );
+    }
+
+    await createAndSendOtp({
+        user,
+        type: "forgot_password",
+    });
+
+    return responseHandler(
+        res,
+        200,
+        true,
+        "OTP sent successfully"
+    );
+};
+
+const verifyForgotPasswordOtp = async (
+    req,
+    res,
+    next
+) => {
+    const { email, otp } = req.body;
+
+    const normalizedEmail =
+        email.trim().toLowerCase();
+
+    const user = await User.findOne({
+        where: {
+            email: normalizedEmail,
+        },
+    });
+
+    if (!user) {
+        return next(
+            new ExpressError(
+                "User not found",
+                404
+            )
+        );
+    }
+
+    await verifyOtp({
+        user,
+        otp,
+        type: "forgot_password",
+    });
+
+    // temporary reset token
+    const resetToken = jwt.sign(
+        {
+            userId: user.id,
+            purpose: "reset_password",
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "10m",
+        }
+    );
+
+    return responseHandler(
+        res,
+        200,
+        true,
+        "OTP verified successfully",
+        {
+            resetToken,
+        }
+    );
+
+
+};
+
+const resetPassword = async (
+    req,
+    res,
+    next
+) => {
+
+    const {
+        resetToken,
+        new_password,
+    } = req.body;
+
+    if (!resetToken) {
+        return next(
+            new ExpressError(
+                "Reset token is required",
+                400
+            )
+        );
+    }
+
+
+    const decoded = jwt.verify(
+        resetToken,
+        process.env.JWT_SECRET
+    );
+
+    // validate purpose
+    if (
+        decoded.purpose !==
+        "reset_password"
+    ) {
+        return next(
+            new ExpressError(
+                "Invalid reset token",
+                401
+            )
+        );
+    }
+
+    const user = await User.findByPk(
+        decoded.userId
+    );
+
+    if (!user) {
+        return next(
+            new ExpressError(
+                "User not found",
+                404
+            )
+        );
+    }
+
+    // prevent same password
+    const isSamePassword =
+        await compareValue(
+            new_password,
+            user.password
+        );
+
+    if (isSamePassword) {
+        return next(
+            new ExpressError(
+                "New password cannot be same as old password",
+                400
+            )
+        );
+    }
+
+    // hash new password
+    const hashedPassword =
+        await getHashedValue(
+            new_password
+        );
+
+    await user.update({
+        password: hashedPassword,
+    });
+
+    return responseHandler(
+        res,
+        200,
+        true,
+        "Password reset successful"
+    );
+
+
+};
+
+
+module.exports = { signUpUser, verifyEmail, resendOtp, createStore, login, forgotPassword, verifyForgotPasswordOtp, resetPassword };

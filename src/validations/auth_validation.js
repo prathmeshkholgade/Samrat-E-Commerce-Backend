@@ -40,7 +40,7 @@ const verifyEmailSchema = Joi.object({
 
 
 
-const resendOtpSchema = Joi.object({
+const emailSchema = Joi.object({
     email: Joi.string().email().required().messages({
         "string.email": "Please enter a valid email",
         "any.required": "Email is required",
@@ -70,7 +70,8 @@ const loginSchema = Joi.object({
 module.exports = {
     signUpSchema,
     verifyEmailSchema,
-    resendOtpSchema,
+    // resendOtpSchema,
     storeSchema,
-    loginSchema
+    loginSchema,
+    emailSchema
 };

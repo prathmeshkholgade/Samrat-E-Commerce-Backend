@@ -13,12 +13,13 @@ module.exports = (sequelize, DataTypes) => {
       Store.belongsTo(models.User, {
         foreignKey: "user_id",
         as: "owner",
+        onDelete: "CASCADE"
       });
       // define association here
     }
   }
   Store.init({
-    user_id: { type: DataTypes.INTEGER, allowNull: false },
+    user_id: { type: DataTypes.INTEGER, allowNull: false, },
     store_name: { type: DataTypes.STRING, allowNull: false },
     store_slug: DataTypes.STRING,
     logo: DataTypes.STRING,
