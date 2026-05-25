@@ -8,6 +8,24 @@ module.exports = {
         primaryKey: true,
         allowNull: false,
       },
+      user_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+
+        references: {
+          model: "Users",
+          key: "id"
+        }
+      },
+      store_id: {
+        allowNull: false,
+
+        type: Sequelize.INTEGER,
+        references: {
+          model: "Stores",
+          key: "id"
+        }
+      },
       name: {
         type: Sequelize.STRING(255),
         allowNull: false,
@@ -33,7 +51,10 @@ module.exports = {
           "draft",
           "active",
           "inactive",
-          "out_of_stock"
+          "out_of_stock",
+          "pending",
+          "approved",
+          "rejected",
         ),
         defaultValue: "draft",
       },

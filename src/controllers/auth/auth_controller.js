@@ -4,7 +4,7 @@ const { generateToken, responseHandler, getHashedValue, compareValue } = require
 const sendMaill = require("../../config/mailer");
 const slugify = require("slugify");
 const { createAndSendOtp, verifyOtp } = require("../../services/auth_service");
-
+const jwt = require("jsonwebtoken");
 const signUpUser = async (req, res, next) => {
     const {
         full_name,
@@ -59,7 +59,7 @@ const signUpUser = async (req, res, next) => {
     }
 };
 
-
+// verify user email after signup
 const verifyEmail = async (req, res, next) => {
     const { email, otp } = req.body;
 
@@ -78,7 +78,7 @@ const verifyEmail = async (req, res, next) => {
         otp,
         type: "email_verification",
     });
-    user.update({ is_verified: true });
+    user.update({ is_verified: true, onboarding_step: 2 });
 
 
     if (user.role === "customer") {
@@ -98,7 +98,7 @@ const verifyEmail = async (req, res, next) => {
     }
 };
 
-// verify user email after signup
+// re-send otp for signup and login screen
 const resendOtp = async (req, res, next) => {
     const { email } = req.body;
 
@@ -372,6 +372,23 @@ const verifyForgotPasswordOtp = async (
 
 
 };
+const resendOtpOfForgotPassword = async (req, res, next) => {
+    const { email } = req.body;
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+        return next(new ExpressError("User not found", 404));
+    }
+
+    await createAndSendOtp({
+        user,
+        type: "forgot_password",
+    });
+
+    return responseHandler(res, 200, true, "New OTP sent to your email", {
+        email,
+    });
+};
 
 const resetPassword = async (
     req,
@@ -380,11 +397,11 @@ const resetPassword = async (
 ) => {
 
     const {
-        resetToken,
+        reset_token,
         new_password,
     } = req.body;
 
-    if (!resetToken) {
+    if (!reset_token) {
         return next(
             new ExpressError(
                 "Reset token is required",
@@ -395,7 +412,7 @@ const resetPassword = async (
 
 
     const decoded = jwt.verify(
-        resetToken,
+        reset_token,
         process.env.JWT_SECRET
     );
 
@@ -462,4 +479,4 @@ const resetPassword = async (
 };
 
 
-module.exports = { signUpUser, verifyEmail, resendOtp, createStore, login, forgotPassword, verifyForgotPasswordOtp, resetPassword };
+module.exports = { signUpUser, verifyEmail, resendOtp, createStore, login, forgotPassword, verifyForgotPasswordOtp, resetPassword, resendOtpOfForgotPassword };

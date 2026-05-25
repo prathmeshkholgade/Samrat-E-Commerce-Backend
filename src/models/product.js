@@ -10,6 +10,19 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
+      Product.belongsTo(models.User, {
+        foreignKey: "user_id"
+      });
+      Product.belongsTo(models.Store, {
+        foreignKey: "store_id"
+      });
+      Product.belongsTo(models.Category, {
+        foreignKey: "categoryId"
+      });
+      Product.hasMany(models.ProductImage, {
+        foreignKey: "productId",
+        as: "images"
+      });
       // define association here
     }
   }
@@ -21,6 +34,22 @@ module.exports = (sequelize, DataTypes) => {
         notEmpty: { msg: 'Product name is required' },
         len: { args: [2, 255], msg: 'Name must be 2-255 characters' },
       },
+    },
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "Users",
+        key: "id"
+      }
+    },
+    store_id: { // if one seller have multiple store
+      allowNull: false,
+      type: DataTypes.INTEGER,
+      references: {
+        model: "Stores",
+        key: "id"
+      }
     },
     slug: {
       type: DataTypes.STRING(255),
@@ -78,7 +107,8 @@ module.exports = (sequelize, DataTypes) => {
     categoryId: {
       type: DataTypes.INTEGER,
       references: {
-        model: "Categories"
+        model: "Categories",
+        key: "id"
       }
     },
     discount_price: {
@@ -94,6 +124,9 @@ module.exports = (sequelize, DataTypes) => {
         "draft",
         "active",
         "inactive",
+        "pending",
+        "approved",
+        "rejected",
         "out_of_stock"
       ),
       defaultValue: "draft",
@@ -106,6 +139,7 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'Product',
+    paranoid: true //soft delete
   });
   return Product;
 };

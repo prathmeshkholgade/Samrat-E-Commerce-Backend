@@ -1,3 +1,4 @@
+const ExpressError = require("../utils/express_error");
 const { verifyToken } = require("../utils/helper");
 
 
@@ -31,6 +32,23 @@ const verifyUser = (req, res, next) => {
 }
 
 
+const isSeller = (req, res, next) => {
+
+  const { role } = req.user;
+
+  if (role !== "seller") {
+    return next(
+      new ExpressError(
+        "Only sellers can perform this operation",
+        403
+      )
+    );
+  }
+
+  next();
+};
+
+
 const validateRequest = (schema) => {
     return (req, res, next) => {
         const { error } = schema.validate(req.body, {
@@ -49,4 +67,4 @@ const validateRequest = (schema) => {
 }
 
 
-module.exports = { verifyUser, validateRequest };
+module.exports = { verifyUser, validateRequest,isSeller };

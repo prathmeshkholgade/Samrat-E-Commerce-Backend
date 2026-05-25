@@ -32,12 +32,16 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: "customer",
     },
     is_verified: { type: DataTypes.BOOLEAN, allowNull: false },
-    status: { type: DataTypes.ENUM("active", "blocked", "deleted"), defaultValue: "active" },
+    status: {
+      type: DataTypes.ENUM("active", "blocked", "deleted"), defaultValue: "active"
+
+    },
     onboarding_step: {
       type: DataTypes.INTEGER,
       allowNull: true,
-      defaultValue:0
+      defaultValue: 0
     }
+
   }, {
     sequelize,
     modelName: 'User',

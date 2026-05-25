@@ -15,6 +15,7 @@ router.post("/store", verifyUser, validateRequest(storeSchema), wrapAsync(authCo
 router.post("/forgot-password", validateRequest(emailSchema), wrapAsync(authController.forgotPassword));
 router.post("/verify-forgot-password-otp", validateRequest(verifyEmailSchema), wrapAsync(authController.verifyForgotPasswordOtp));
 router.post("/reset-password", wrapAsync(authController.resetPassword));
+router.post("/forgot-password-resend-otp", validateRequest(emailSchema), wrapAsync(authController.resendOtpOfForgotPassword));
 
 module.exports = router;
 
