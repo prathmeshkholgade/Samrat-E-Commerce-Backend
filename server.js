@@ -10,3 +10,10 @@ app.listen(port, () => {
     console.log(`server is listing to port ${8080}`);
 });
 
+
+// have  to test crud of address
+// have  to test crud of orders
+// have  to test crud of reviews
+// then next
+
+

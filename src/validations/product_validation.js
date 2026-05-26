@@ -102,7 +102,117 @@ const updateProductSchema = Joi.object({
 }).min(1);
 
 
-module.exports = { updateProductSchema, createProductSchema }
+
+const addAddressSchema = Joi.object({
+
+    name: Joi.string()
+        .trim()
+        .required(),
+
+    phone: Joi.string()
+        .trim()
+        .required(),
+
+    pincode: Joi.string()
+        .trim()
+        .required(),
+
+    state: Joi.string()
+        .trim()
+        .required(),
+
+    city: Joi.string()
+        .trim()
+        .required(),
+
+    house_no: Joi.string()
+        .trim()
+        .required(),
+
+    area: Joi.string()
+        .trim()
+        .required(),
+
+    landmark: Joi.string()
+        .allow("", null),
+
+    type: Joi.string()
+        .valid(
+            "home",
+            "work",
+            "other"
+        )
+        .default("home"),
+
+    is_default: Joi.boolean()
+        .default(false),
+
+});
+
+
+const updateAddressSchema = Joi.object({
+
+    name: Joi.string().trim(),
+
+    phone: Joi.string().trim(),
+
+    pincode: Joi.string().trim(),
+
+    state: Joi.string().trim(),
+
+    city: Joi.string().trim(),
+
+    house_no: Joi.string().trim(),
+
+    area: Joi.string().trim(),
+
+    landmark: Joi.string()
+        .allow("", null),
+
+    type: Joi.string().valid(
+        "home",
+        "work",
+        "other"
+    ),
+
+    is_default: Joi.boolean(),
+
+});
+
+const addReviewSchema = Joi.object({
+
+    product_id: Joi.number()
+        .required(),
+
+    order_id: Joi.number()
+        .required(),
+
+    rating: Joi.number()
+        .min(1)
+        .max(5)
+        .required(),
+
+    review: Joi.string()
+        .allow("", null),
+
+});
+
+
+const updateReviewSchema = Joi.object({
+
+    rating: Joi.number()
+        .min(1)
+        .max(5),
+
+    review: Joi.string()
+        .allow("", null),
+
+});
+
+module.exports = {
+    updateProductSchema, createProductSchema, addAddressSchema,
+    updateAddressSchema, updateProductSchema, addReviewSchema
+}
 
 
 

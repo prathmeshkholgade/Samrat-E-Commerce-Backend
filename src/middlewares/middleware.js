@@ -34,20 +34,34 @@ const verifyUser = (req, res, next) => {
 
 const isSeller = (req, res, next) => {
 
-  const { role } = req.user;
+    const { role } = req.user;
 
-  if (role !== "seller") {
-    return next(
-      new ExpressError(
-        "Only sellers can perform this operation",
-        403
-      )
-    );
-  }
+    if (role !== "seller") {
+        return next(
+            new ExpressError(
+                "Only sellers can perform this operation",
+                403
+            )
+        );
+    }
 
-  next();
+    next();
 };
+const isCustomer = (req, res, next) => {
 
+    const { role } = req.user;
+
+    if (role !== "customer") {
+        return next(
+            new ExpressError(
+                "Only customer can perform this operation",
+                403
+            )
+        );
+    }
+
+    next();
+};
 
 const validateRequest = (schema) => {
     return (req, res, next) => {
@@ -67,4 +81,4 @@ const validateRequest = (schema) => {
 }
 
 
-module.exports = { verifyUser, validateRequest,isSeller };
+module.exports = { verifyUser, validateRequest, isSeller, isCustomer };

@@ -4,6 +4,11 @@ const { verifyUser, isSeller, validateRequest } = require("../../middlewares/mid
 const productController = require("../../controllers/products/product_controller");
 const { updateProductSchema, createProductSchema } = require("../../validations/product_validation");
 
+
+// Product Rating Aggregation
+// In Product table add:
+// average_rating
+// total_reviews
 router.post(
     "/",
     verifyUser,

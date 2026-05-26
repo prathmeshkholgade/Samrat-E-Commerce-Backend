@@ -18,6 +18,14 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "user_id",
         as: "otps",
       });
+      User.hasMany(models.Address, {
+        foreignKey: "user_id",
+        as: "addresses",
+      });
+      User.hasMany(models.Review, {
+        foreignKey: "user_id",
+        as: "reviews",
+      });
       // define association here
     }
   }

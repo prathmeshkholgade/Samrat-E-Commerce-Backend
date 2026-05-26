@@ -23,6 +23,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "productId",
         as: "images"
       });
+      Product.hasMany(models.Review, {
+        foreignKey: "product_id",
+        as: "reviews",
+      });
       // define association here
     }
   }
@@ -135,6 +139,15 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.JSON,
       allowNull: true,
       comment: 'Extra flexible fields: tags, specs, dimensions etc.',
+    },
+    average_rating: {
+      type: DataTypes.DECIMAL(3, 2),
+      defaultValue: 0,
+    },
+
+    total_reviews: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
     },
   }, {
     sequelize,

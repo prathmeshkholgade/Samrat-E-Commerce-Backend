@@ -44,6 +44,10 @@ const addToCart = async (req, res, next) => {
         selectedVariant,
     } = req.body;
 
+    if (!productId) {
+        return next(new ExpressError("please provide product id"));
+    }
+
     const product = await Product.findOne({
         where: {
             id: productId,
@@ -53,14 +57,14 @@ const addToCart = async (req, res, next) => {
     });
 
     if (!product) {
-      return  next(new ExpressError(
+        return next(new ExpressError(
             "Product not found",
             404
         ));
     }
 
     if (product.stock < quantity) {
-      return  next(new ExpressError(
+        return next(new ExpressError(
             "Insufficient stock",
             400
         ));
@@ -70,7 +74,7 @@ const addToCart = async (req, res, next) => {
     let cart = await Cart.findOne({
         where: {
             userId: req.user.userId,
-            status: "active",
+            // status: "active",
         }
     });
 
@@ -99,7 +103,7 @@ const addToCart = async (req, res, next) => {
             cartItem.quantity + quantity;
 
         if (updatedQuantity > product.stock) {
-         return   next(new ExpressError(
+            return next(new ExpressError(
                 "Insufficient stock",
                 400
             ));
@@ -165,8 +169,9 @@ const getCart = async (req, res, next) => {
 
         where: {
             userId: req.user.userId,
-            status: "active",
+            // status: "active",
         },
+        attributes: [],
 
         include: [
             {
@@ -206,8 +211,6 @@ const updateCartItem = async (
     next
 ) => {
 
-
-
     const { quantity } = req.body;
 
     const cartItem = await CartItem.findByPk(
@@ -223,7 +226,7 @@ const updateCartItem = async (
     );
 
     if (!cartItem) {
-      return  next(new ExpressError(
+        return next(new ExpressError(
             "Cart item not found",
             404
         ));
@@ -300,7 +303,7 @@ const clearCart = async (
     const cart = await Cart.findOne({
         where: {
             userId: req.user.userId,
-            status: "active",
+            // status: "active",
         }
     });
 

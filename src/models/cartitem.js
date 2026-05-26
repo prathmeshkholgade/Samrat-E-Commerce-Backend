@@ -89,6 +89,8 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: "CartItem",
+      tableName: "cart_items",
+      freezeTableName: true,
     }
   );
 
