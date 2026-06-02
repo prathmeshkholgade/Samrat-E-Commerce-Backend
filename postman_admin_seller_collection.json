@@ -1,0 +1,628 @@
+{
+  "info": {
+    "_postman_id": "6c4fd740-1e3a-4db8-8a0f-7d4dc9e42f10",
+    "name": "New Samrat Enterprises - Admin & Seller APIs",
+    "description": "Postman collection for auth, admin dashboard APIs, and seller dashboard APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "sellerToken",
+      "value": ""
+    },
+    {
+      "key": "sellerId",
+      "value": "1"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "orderId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Create Seller",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Demo Seller\",\n  \"email\": \"seller@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"password123\",\n  \"role\": \"seller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('sellerToken', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Seller Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seller@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Seller",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seller@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('sellerToken', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Seller Store",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store_name\": \"Demo Seller Store\",\n  \"description\": \"Demo store pending admin approval\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/store",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "store"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "description": "Admin signup is not enabled by the current auth validation. Create/seed an admin user in DB, then use this login request.",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Seller Management",
+          "item": [
+            {
+              "name": "Get Sellers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers"
+              }
+            },
+            {
+              "name": "Get Pending Sellers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/pending"
+              }
+            },
+            {
+              "name": "Get Seller By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/{{sellerId}}"
+              }
+            },
+            {
+              "name": "Approve Seller",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/{{sellerId}}/approve"
+              }
+            },
+            {
+              "name": "Reject Seller",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/{{sellerId}}/reject"
+              }
+            },
+            {
+              "name": "Block Seller",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/{{sellerId}}/block"
+              }
+            },
+            {
+              "name": "Unblock Seller",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/sellers/{{sellerId}}/unblock"
+              }
+            }
+          ]
+        },
+        {
+          "name": "User Management",
+          "item": [
+            {
+              "name": "Get Users",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/users"
+              }
+            },
+            {
+              "name": "Get User By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/users/{{userId}}"
+              }
+            },
+            {
+              "name": "Block User",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/users/{{userId}}/block"
+              }
+            },
+            {
+              "name": "Unblock User",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/users/{{userId}}/unblock"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product Management",
+          "item": [
+            {
+              "name": "Get Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products"
+              }
+            },
+            {
+              "name": "Get Pending Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products/pending"
+              }
+            },
+            {
+              "name": "Get Product By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products/{{productId}}"
+              }
+            },
+            {
+              "name": "Approve Product",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products/{{productId}}/approve"
+              }
+            },
+            {
+              "name": "Reject Product",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products/{{productId}}/reject"
+              }
+            },
+            {
+              "name": "Delete Product",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/admin/products/{{productId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order Management",
+          "item": [
+            {
+              "name": "Get Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/orders"
+              }
+            },
+            {
+              "name": "Get Pending Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/orders/pending"
+              }
+            },
+            {
+              "name": "Get Delivered Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/orders/delivered"
+              }
+            },
+            {
+              "name": "Get Cancelled Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/orders/cancelled"
+              }
+            },
+            {
+              "name": "Get Order By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/orders/{{orderId}}"
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"confirmed\"\n}"
+                },
+                "url": "{{baseUrl}}/admin/orders/{{orderId}}/status"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Dashboard Summary",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/dashboard"
+              }
+            },
+            {
+              "name": "Revenue Analytics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/dashboard/revenue?type=monthly"
+              }
+            },
+            {
+              "name": "Order Analytics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/dashboard/orders"
+              }
+            },
+            {
+              "name": "Top Sellers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/dashboard/top-sellers?limit=10"
+              }
+            },
+            {
+              "name": "Top Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/admin/dashboard/top-products?limit=10"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seller",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{sellerToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/seller/dashboard"
+          }
+        },
+        {
+          "name": "Revenue Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/seller/dashboard/revenue?type=monthly"
+          }
+        },
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "Get Seller Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/orders"
+              }
+            },
+            {
+              "name": "Get Seller Order By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/orders/{{orderId}}"
+              }
+            },
+            {
+              "name": "Update Seller Order Status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"confirmed\"\n}"
+                },
+                "url": "{{baseUrl}}/seller/orders/{{orderId}}/status"
+              }
+            },
+            {
+              "name": "Seller Order Statistics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/orders/statistics"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Get Seller Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/products"
+              }
+            },
+            {
+              "name": "Get Seller Product By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/products/{{productId}}"
+              }
+            },
+            {
+              "name": "Seller Product Statistics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/products/statistics"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviews",
+          "item": [
+            {
+              "name": "Get Seller Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/reviews"
+              }
+            },
+            {
+              "name": "Get Seller Product Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/seller/reviews/{{productId}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

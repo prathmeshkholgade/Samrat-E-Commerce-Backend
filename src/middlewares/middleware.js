@@ -1,5 +1,6 @@
 const ExpressError = require("../utils/express_error");
 const { verifyToken } = require("../utils/helper");
+const { Store } = require("../models");
 
 
 
@@ -47,6 +48,23 @@ const isSeller = (req, res, next) => {
 
     next();
 };
+
+const isAdmin = (req, res, next) => {
+
+    const { role } = req.user;
+
+    if (role !== "admin") {
+        return next(
+            new ExpressError(
+                "Only admins can perform this operation",
+                403
+            )
+        );
+    }
+
+    next();
+};
+
 const isCustomer = (req, res, next) => {
 
     const { role } = req.user;
@@ -61,6 +79,34 @@ const isCustomer = (req, res, next) => {
     }
 
     next();
+};
+
+const isApprovedSeller = async (req, res, next) => {
+    try {
+        const store = await Store.findOne({
+            where: {
+                user_id: req.user.userId,
+            },
+        });
+
+        if (!store) {
+            return next(new ExpressError("Seller store not found", 404));
+        }
+
+        if (store.status !== "approved") {
+            return next(
+                new ExpressError(
+                    "Seller store is not approved by admin",
+                    403
+                )
+            );
+        }
+
+        req.store = store;
+        next();
+    } catch (e) {
+        next(e);
+    }
 };
 
 const validateRequest = (schema) => {
@@ -80,5 +126,50 @@ const validateRequest = (schema) => {
     }
 }
 
+const validateQuery = (schema) => {
+    return (req, res, next) => {
+        const { error } = schema.validate(req.query, {
+            abortEarly: true,
+            allowUnknown: false,
+        });
 
-module.exports = { verifyUser, validateRequest, isSeller, isCustomer };
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.details[0].message,
+            });
+        }
+
+        next();
+    };
+};
+
+const validateParams = (schema) => {
+    return (req, res, next) => {
+        const { error } = schema.validate(req.params, {
+            abortEarly: true,
+            allowUnknown: false,
+        });
+
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.details[0].message,
+            });
+        }
+
+        next();
+    };
+};
+
+
+module.exports = {
+    verifyUser,
+    validateRequest,
+    validateQuery,
+    validateParams,
+    isSeller,
+    isApprovedSeller,
+    isCustomer,
+    isAdmin,
+};

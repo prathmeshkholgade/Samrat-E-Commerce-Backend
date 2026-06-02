@@ -7,32 +7,33 @@ const {
 const cartController = require(
     "../../controllers/cart/cart_controller"
 );
+const { wrapAsync } = require("../../utils/wrap_async");
 
 router.use(verifyUser, isCustomer);
 
 router.post(
     "/add",
-    cartController.addToCart
+    wrapAsync(cartController.addToCart)
 );
 
 router.get(
     "/",
-    cartController.getCart
+    wrapAsync(cartController.getCart)
 );
 
 router.patch(
     "/:id",
-    cartController.updateCartItem
+    wrapAsync(cartController.updateCartItem)
 );
 
 router.delete(
     "/:id",
-    cartController.removeCartItem
+    wrapAsync(cartController.removeCartItem)
 );
 
 router.delete(
     "/clear/all",
-    cartController.clearCart
+    wrapAsync(cartController.clearCart)
 );
 
 module.exports = router;

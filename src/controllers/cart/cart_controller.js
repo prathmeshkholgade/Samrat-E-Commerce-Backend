@@ -36,7 +36,6 @@ const recalculateCart = async (cartId) => {
 };
 
 
-
 const addToCart = async (req, res, next) => {
     const {
         productId,
@@ -74,7 +73,7 @@ const addToCart = async (req, res, next) => {
     let cart = await Cart.findOne({
         where: {
             userId: req.user.userId,
-            // status: "active",
+            status: "active",
         }
     });
 
@@ -169,7 +168,7 @@ const getCart = async (req, res, next) => {
 
         where: {
             userId: req.user.userId,
-            // status: "active",
+            status: "active",
         },
         attributes: [],
 
@@ -303,7 +302,7 @@ const clearCart = async (
     const cart = await Cart.findOne({
         where: {
             userId: req.user.userId,
-            // status: "active",
+            status: "active",
         }
     });
 

@@ -10,6 +10,7 @@ const {
 const orderController = require(
     "../../controllers/orders/orders_controller"
 );
+const { wrapAsync } = require("../../utils/wrap_async");
 
 router.use(
     verifyUser,
@@ -18,28 +19,28 @@ router.use(
 
 router.post(
     "/place",
-    orderController.placeOrder
+    wrapAsync(orderController.placeOrder)
 );
 
 router.post(
     "/buy-now",
-    orderController.buyNow
+    wrapAsync(orderController.buyNow)
 );
 
 
 router.get(
     "/",
-    orderController.getMyOrders
+    wrapAsync(orderController.getMyOrders)
 );
 
 router.get(
     "/:id",
-    orderController.getOrderDetails
+    wrapAsync(orderController.getOrderDetails)
 );
 
 router.patch(
     "/cancel/:id",
-    orderController.cancelOrder
+    wrapAsync(orderController.cancelOrder)
 );
 
 module.exports = router;

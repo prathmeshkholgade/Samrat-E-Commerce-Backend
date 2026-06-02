@@ -8,6 +8,7 @@ const {
     OrderItem,
     Address,
     Store,
+    sequelize,
 } = require("../../models");
 
 const ExpressError = require(
@@ -55,6 +56,7 @@ const placeOrder = async (
 
         where: {
             userId: req.user.userId,
+            status: "active",
         },
 
         include: [
@@ -82,83 +84,115 @@ const placeOrder = async (
         ));
     }
 
-    const firstStore =
-        cart.items[0].storeId;
-
-    const totalAmount =
-        cart.totalAmount;
-
     const deliveryCharge = 0;
+    const groupedItems = cart.items.reduce((groups, item) => {
+        const storeId = item.storeId;
 
-    const finalAmount =
-        Number(totalAmount) +
-        Number(deliveryCharge);
+        if (!groups[storeId]) {
+            groups[storeId] = [];
+        }
 
-    const order = await Order.create({
-
-        user_id: req.user.userId,
-
-        store_id: firstStore,
-
-        address_id,
-
-        total_amount: totalAmount,
-
-        delivery_charge: deliveryCharge,
-
-        final_amount: finalAmount,
-
-        payment_method,
-
-    });
+        groups[storeId].push(item);
+        return groups;
+    }, {});
 
     for (const item of cart.items) {
-
         if (
             item.quantity >
             item.product.stock
         ) {
             return next(new ExpressError(
-                `${item.product.name} stock not available`
+                `${item.product.name} stock not available`,
+                400
             ));
         }
-
-        await OrderItem.create({
-
-            order_id: order.id,
-
-            product_id: item.productId,
-
-            quantity: item.quantity,
-
-            price: item.priceAtAdd,
-
-            subtotal: item.totalAmount,
-
-        });
-
-        await item.product.update({
-
-            stock:
-                item.product.stock -
-                item.quantity,
-
-        });
-
     }
 
-    await CartItem.destroy({
-        where: {
-            cartId: cart.id,
+    const createdOrders = await sequelize.transaction(async (transaction) => {
+        const orders = [];
+
+        for (const storeId of Object.keys(groupedItems)) {
+            const storeItems = groupedItems[storeId];
+            const totalAmount = storeItems.reduce(
+                (sum, item) => sum + Number(item.totalAmount),
+                0
+            );
+            const finalAmount =
+                Number(totalAmount) +
+                Number(deliveryCharge);
+
+            const order = await Order.create({
+
+                user_id: req.user.userId,
+
+                store_id: storeId,
+
+                address_id,
+
+                total_amount: totalAmount,
+
+                delivery_charge: deliveryCharge,
+
+                final_amount: finalAmount,
+
+                payment_method,
+
+            }, { transaction });
+
+            for (const item of storeItems) {
+
+                await OrderItem.create({
+
+                    order_id: order.id,
+
+                    product_id: item.productId,
+
+                    quantity: item.quantity,
+
+                    price: item.priceAtAdd,
+
+                    subtotal: item.totalAmount,
+
+                }, { transaction });
+
+                await item.product.update({
+
+                    stock:
+                        item.product.stock -
+                        item.quantity,
+
+                }, { transaction });
+
+            }
+
+            orders.push(order);
         }
+
+        await CartItem.destroy({
+            where: {
+                cartId: cart.id,
+            },
+            transaction,
+        });
+
+        await cart.update({
+            subtotalAmount: 0,
+            totalAmount: 0,
+            status: "ordered",
+        }, { transaction });
+
+        return orders;
     });
 
     return responseHandler(
         res,
         201,
         true,
-        "Order placed successfully",
-        order
+        "Orders placed successfully",
+        {
+            totalOrders: createdOrders.length,
+            orders: createdOrders,
+        }
     );
 
 };

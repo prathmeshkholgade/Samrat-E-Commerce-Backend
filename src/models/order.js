@@ -67,10 +67,13 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM(
           "pending",
           "confirmed",
-          "packed",
+          "processing",
           "shipped",
+          "out_for_delivery",
           "delivered",
-          "cancelled"
+          "cancelled",
+          "returned",
+          "refunded"
         ),
         defaultValue: "pending",
       },
