@@ -38,12 +38,10 @@ const placeOrder = async (
     }
 
     const address = await Address.findOne({
-
         where: {
             id: address_id,
             user_id: req.user.userId,
         }
-
     });
 
     if (!address) {
@@ -428,4 +426,5 @@ module.exports = {
     getMyOrders,
     getOrderDetails,
     cancelOrder,
+    buyNow
 };

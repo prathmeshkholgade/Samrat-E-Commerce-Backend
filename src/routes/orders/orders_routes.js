@@ -1,7 +1,5 @@
-// routes/order/order_routes.js
 
 const express = require("express");
-
 const router = express.Router();
 
 const {
@@ -22,6 +20,7 @@ router.post(
     "/place",
     orderController.placeOrder
 );
+
 router.post(
     "/buy-now",
     orderController.buyNow

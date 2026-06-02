@@ -211,7 +211,7 @@ const updateReviewSchema = Joi.object({
 
 module.exports = {
     updateProductSchema, createProductSchema, addAddressSchema,
-    updateAddressSchema, updateProductSchema, addReviewSchema
+    updateAddressSchema, updateProductSchema, addReviewSchema,updateReviewSchema
 }
 
 

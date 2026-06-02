@@ -11,22 +11,16 @@ const router = express.Router();
 const {
     verifyUser,
     isCustomer,
+    validateRequest,
 } = require("../../middlewares/middleware");
 
-const requestValidate = require(
-    "../../middlewares/request_validate"
-);
 
-const {
-    addReviewSchema,
-    updateReviewSchema,
-} = require(
-    "../../validations/review_validation"
-);
+
 
 const reviewController = require(
     "../../controllers/review/review_controller"
 );
+const { addReviewSchema, updateReviewSchema } = require("../../validations/product_validation");
 
 
 
@@ -46,13 +40,13 @@ router.use(
 
 router.post(
     "/add",
-    requestValidate(addReviewSchema),
+    validateRequest(addReviewSchema),
     reviewController.addReview
 );
 
 router.patch(
     "/:id",
-    requestValidate(updateReviewSchema),
+    validateRequest(updateReviewSchema),
     reviewController.updateReview
 );
 

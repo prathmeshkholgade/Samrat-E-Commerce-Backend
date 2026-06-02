@@ -10,7 +10,7 @@ const {
 const addressController = require(
     "../../controllers/address/address_controller"
 );
-const { updateAddressSchema } = require("../../validations/product_validation");
+const { updateAddressSchema, addAddressSchema } = require("../../validations/product_validation");
 
 router.use(
     verifyUser,

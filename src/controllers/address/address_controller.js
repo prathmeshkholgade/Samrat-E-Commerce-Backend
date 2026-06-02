@@ -85,6 +85,9 @@ const getAddresses = async (
         where: {
             user_id: req.user.userId,
         },
+        attributes: {
+            exclude: ["updatedAt", ""]
+        },
 
         order: [
             ["is_default", "DESC"],

@@ -1,7 +1,8 @@
 const {
     Review,
     Product,
-} = require("../../models");
+} = require("../models");
+const {fn,col} = require("sequelize");
 const recalculateProductRating = async (
     productId
 ) => {

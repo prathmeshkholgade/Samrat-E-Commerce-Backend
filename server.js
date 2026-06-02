@@ -11,9 +11,6 @@ app.listen(port, () => {
 });
 
 
-// have  to test crud of address
-// have  to test crud of orders
-// have  to test crud of reviews
-// then next
+
 
 
