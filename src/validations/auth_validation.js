@@ -67,11 +67,42 @@ const loginSchema = Joi.object({
     password: Joi.string().min(6).required(),
 });
 
+const sellerSignupSchema = Joi.object({
+    full_name: Joi.string().min(3).max(100).required(),
+    email: Joi.string().email().required(),
+    phone: Joi.string().min(10).max(15).required(),
+    password: Joi.string().min(6).required(),
+    store_name: Joi.string().min(2).max(100).required(),
+    business_name: Joi.string().min(2).max(100).required(),
+    business_type: Joi.string().valid("Individual", "Proprietorship", "Partnership", "LLP", "Private Limited", "Public Limited", "Other").required(),
+    gst_number: Joi.string().length(15).optional().allow(null, ""),
+    pan_number: Joi.string().length(10).required(),
+});
+
+const storeDetailsSchema = Joi.object({
+    store_description: Joi.string().max(1000).optional().allow(""),
+    description: Joi.string().max(1000).optional().allow(""),
+    business_category: Joi.string().required(),
+    store_support_email: Joi.string().email().required(),
+    store_support_phone: Joi.string().min(10).max(15).required(),
+    business_website: Joi.string().uri().optional().allow(null, ""),
+});
+
+const bankDetailsSchema = Joi.object({
+    account_holder_name: Joi.string().min(3).max(100).required(),
+    bank_name: Joi.string().min(2).max(100).required(),
+    account_number: Joi.string().min(5).max(30).required(),
+    ifsc_code: Joi.string().length(11).required(),
+});
+
 module.exports = {
     signUpSchema,
     verifyEmailSchema,
     // resendOtpSchema,
     storeSchema,
     loginSchema,
-    emailSchema
+    emailSchema,
+    sellerSignupSchema,
+    storeDetailsSchema,
+    bankDetailsSchema
 };

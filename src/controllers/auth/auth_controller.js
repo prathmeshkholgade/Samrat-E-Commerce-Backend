@@ -5,58 +5,53 @@ const sendMaill = require("../../config/mailer");
 const slugify = require("slugify");
 const { createAndSendOtp, verifyOtp } = require("../../services/auth_service");
 const jwt = require("jsonwebtoken");
+
+
+
 const signUpUser = async (req, res, next) => {
     const {
         full_name,
         email,
         phone,
-        password,
-        role,
-        store_name,
+        password
     } = req.body;
 
-    const existingEmail = await User.findOne({
-        where: { email },
-    });
-    if (existingEmail) {
-        return next(new ExpressError("Email already registered", 409));
-    }
-    const existingPhone = await User.findOne({
-        where: { phone },
-    });
-    if (existingPhone) {
-        return next(new ExpressError("Phone number already registered", 409));
-    }
+    // validation
+
     const hashedPassword = await getHashedValue(password);
+
     const user = await User.create({
         full_name,
         email,
         phone,
         password: hashedPassword,
-        role,
-        is_verified: false,
+        role: "customer",
         status: "active",
-        onboarding_step: role == "seller" ? 1 : 0,
+        is_verified: false,
+        onboarding_step: 0
     });
+
     await createAndSendOtp({
         user,
         type: "email_verification",
     });
-    const token = generateToken(user.id, user.role, user.email);
-    if (user.role == "customer") {
-        return responseHandler(res, 201, true, "OTP sent successfully to your email", {
-            fullName: user.fullName,
-            role: user.role,
-            token
-        });
-    } else {
-        return responseHandler(res, 201, true, "OTP sent successfully to your email", {
-            fullName: user.fullName,
+
+    const token = generateToken(
+        user.id,
+        user.role,
+        user.email
+    );
+
+    return responseHandler(
+        res,
+        201,
+        true,
+        "OTP sent successfully.",
+        {
             token,
-            role: user.role,
-            step: user.onboarding_step
-        });
-    }
+            role: user.role
+        }
+    );
 };
 
 // verify user email after signup
@@ -158,15 +153,6 @@ const createStore = async (req, res, next) => {
     let logo = null;
     let banner = null;
 
-    // if (req.files?.logo?.[0]) {
-    //     const uploaded = await uploadToS3(req.files.logo[0], `stores/${user_id}/logo`);
-    //     logo = uploaded.url;
-    // }
-
-    // if (req.files?.banner?.[0]) {
-    //     const uploaded = await uploadToS3(req.files.banner[0], `stores/${user_id}/banner`);
-    //     banner = uploaded.url;
-    // }
 
 
     const store = await Store.create({
