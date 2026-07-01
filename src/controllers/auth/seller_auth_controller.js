@@ -133,7 +133,7 @@ const storeDetails = async (req, res, next) => {
         return next(new ExpressError("User not found", 404));
     }
 
-    if (user.onboarding_step < 2) {
+    if (user.onboarding_step < 1) {
         return next(new ExpressError("Please complete step 1 (email verification) first.", 400));
     }
 
@@ -201,8 +201,8 @@ const storeDetails = async (req, res, next) => {
         business_website,
     });
 
-    // Update user onboarding step to 3
-    await user.update({ onboarding_step: 3 });
+    // Update user onboarding step to 2
+    await user.update({ onboarding_step: 2 });
 
     return responseHandler(
         res,
@@ -217,7 +217,7 @@ const storeDetails = async (req, res, next) => {
             store_support_email,
             store_support_phone,
             business_website,
-            step: 3,
+            step: 2,
         }
     );
 };
@@ -242,7 +242,7 @@ const bankDetailAndFileController = async (req, res, next) => {
         return next(new ExpressError("User not found", 404));
     }
 
-    if (user.onboarding_step < 3) {
+    if (user.onboarding_step < 2) {
         return next(new ExpressError("Please complete step 2 (store details) first.", 400));
     }
 
@@ -323,8 +323,8 @@ const bankDetailAndFileController = async (req, res, next) => {
         }
     }
 
-    // Update user onboarding step to 4 (onboarding completed)
-    await user.update({ onboarding_step: 4 });
+    // Update user onboarding step to 3 (onboarding completed)
+    await user.update({ onboarding_step: 3 });
 
     // Keep store status as pending for admin approval
     await store.update({ status: 'pending' });
@@ -340,7 +340,7 @@ const bankDetailAndFileController = async (req, res, next) => {
             account_number,
             ifsc_code,
             branch_name: finalBranchName,
-            step: 4,
+            step: 3,
         }
     );
 };

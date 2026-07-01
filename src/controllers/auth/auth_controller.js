@@ -16,6 +16,23 @@ const signUpUser = async (req, res, next) => {
         password
     } = req.body;
 
+    const existingUser = await User.findOne({
+        where: { "email": email }
+    });
+
+    if (existingUser) {
+        return next(new ExpressError("Email already exists", 409));
+    }
+
+    const existingUserByPhone = await User.findOne({
+        where: { "phone": phone }
+    });
+
+    if (existingUserByPhone) {
+        return next(new ExpressError("Phone already exists", 409));
+    }
+
+
     // validation
 
     const hashedPassword = await getHashedValue(password);

@@ -86,7 +86,7 @@ const storeDetailsSchema = Joi.object({
     store_support_email: Joi.string().email().required(),
     store_support_phone: Joi.string().min(10).max(15).required(),
     business_website: Joi.string().uri().optional().allow(null, ""),
-});
+}).unknown(true);
 
 const bankDetailsSchema = Joi.object({
     account_holder_name: Joi.string().min(3).max(100).required(),
